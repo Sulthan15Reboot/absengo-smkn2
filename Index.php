@@ -15,7 +15,7 @@
         
         <!-- Header -->
         <div class="header">
-            <h1>Absensi Smk N 2 Padang</h1>
+            <h1>Absen Go SmkN 2 Padang</h1>
             <div class="date-time" id="date"></div>
             <div class="time" id="time"></div>
         </div>
