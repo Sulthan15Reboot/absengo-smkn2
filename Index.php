@@ -1,3 +1,39 @@
+<?php
+include 'includes/db.php';
+
+$status = "";
+
+if(isset($_POST['absen'])){
+    $nis = $_POST['nis'];
+
+    // cek siswa
+    $q = mysqli_query($conn, "SELECT nama FROM siswa WHERE nis='$nis'");
+    $siswa = mysqli_fetch_assoc($q);
+
+    if($siswa){
+        $nama = $siswa['nama'];
+
+        // cek sudah absen atau belum hari ini
+        $cek = mysqli_query($conn, "
+            SELECT * FROM absensi 
+            WHERE nis='$nis' AND DATE(waktu)=CURDATE()
+        ");
+
+        if(mysqli_num_rows($cek) == 0){
+            mysqli_query($conn, "
+                INSERT INTO absensi (nis,nama) 
+                VALUES ('$nis','$nama')
+            ");
+            $status = "✅ Absen berhasil!";
+        } else {
+            $status = "⚠️ Sudah absen hari ini!";
+        }
+    } else {
+        $status = "❌ NIS tidak ditemukan!";
+    }
+}
+
+?>
 <?php include 'includes/db.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -27,13 +63,12 @@
         </div>
 
         <!-- Manual Input -->
-        <div class="manual-input">
-            <input type="text" id="nisInput" placeholder="Masukkan NIS (10 digit)" maxlength="10">
-            <button class="btn-manual" onclick="manualAbsen()">
+         <form method="POST">
+            <input type="text" name="nis" placeholder="Masukkan NIS (10 digit)" maxlength="10" required>
+            <button type="submit" name="absen" class="btn-manual">
                 <i class="fas fa-hand-pointer"></i> Absen Manual
             </button>
-        </div>
-
+        </form>
         <div id="status">Arahkan kamera ke QR Code siswa atau masukkan NIS</div>
 
         <!-- Result -->

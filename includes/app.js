@@ -1,9 +1,9 @@
 // ABSEN MANUAL
 function manualAbsen(){
-    let nis = document.getElementById("nisInput").value;
+    let nis = document.getElementById("nisInput").value.trim();
 
-    if(nis.length < 5){
-        alert("NIS tidak valid");
+    if(nis.length !== 10){
+        alert("NIS harus 10 digit!");
         return;
     }
 
@@ -12,19 +12,29 @@ function manualAbsen(){
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
         },
-        body: 'nis=' + nis
+        body: 'nis=' + encodeURIComponent(nis)
     })
     .then(res => res.text())
     .then(res => {
         if(res === "success"){
             document.getElementById("status").innerHTML = "✅ Absen berhasil!";
-        } else {
+        } else if(res === "sudah"){
             document.getElementById("status").innerHTML = "⚠️ Sudah absen hari ini!";
+        } else {
+            document.getElementById("status").innerHTML = "❌ NIS tidak ditemukan!";
         }
 
         loadHistory(); // refresh riwayat
+        document.getElementById("nisInput").value = ""; // reset input
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("status").innerHTML = "❌ Terjadi error!";
     });
+}
 
+
+// LOAD RIWAYAT
 function loadHistory(){
     fetch('history.php')
     .then(res => res.json())
@@ -46,9 +56,14 @@ function loadHistory(){
         }
 
         document.getElementById("historyList").innerHTML = html;
+    })
+    .catch(err => {
+        console.error(err);
     });
 }
+
+
+// LOAD SAAT HALAMAN DIBUKA
 window.onload = function(){
     loadHistory();
 };
-}
