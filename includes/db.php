@@ -1,13 +1,12 @@
 <?php
 $host = 'localhost';
-$db   = 'db_absensi_smkn2';
-$user = 'root';           // ganti jika pakai user lain
-$pass = '';               // ganti jika ada password
+$db   = 'db_absensi_smkn2'; // pastikan ini sesuai database kamu
+$user = 'root';
+$pass = '';
 
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch(PDOException $e) {
-    die("Koneksi gagal: " . $e->getMessage());
+$conn = mysqli_connect($host, $user, $pass, $db);
+
+if (!$conn) {
+    die("Koneksi gagal: " . mysqli_connect_error());
 }
 ?>
